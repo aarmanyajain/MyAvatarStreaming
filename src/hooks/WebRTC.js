@@ -15,7 +15,7 @@ import {
  * @param {(state: string) => void} [opts.onStreamStateChange]
  * @param {(error: string) => void} [opts.onConnectionError]
  */
-export function useWebRTC({ agentId, sourceUrl, onStreamStateChange, onConnectionError }) {
+export function useWebRTC({  agentId = null, sourceUrl, onStreamStateChange, onConnectionError }) {
   const pcRef = useRef(null);
   const dataChannelRef = useRef(null);
   const remoteMediaStreamRef = useRef(null);
@@ -58,8 +58,14 @@ export function useWebRTC({ agentId, sourceUrl, onStreamStateChange, onConnectio
   const init = useCallback(async () => {
     setStreamState('loading');
     try {
-      const data = await setupConnection(agentId, sourceUrl);
+      console.log('📡 setupConnection() called with:', agentId, sourceUrl);
+
+const data = await setupConnection(agentId ? agentId : undefined, sourceUrl);
+
       streamRef.current = { id: data.id, session_id: data.session_id };
+
+      console.log('🛰️ Offer SDP:', data.offer.sdp); // <- Add this here
+
 
       const pc = new RTCPeerConnection({ iceServers: data.ice_servers });
       pcRef.current = pc;
@@ -102,6 +108,8 @@ export function useWebRTC({ agentId, sourceUrl, onStreamStateChange, onConnectio
         remoteMediaStreamRef.current.addTrack(evt.track);
         console.log('Track received:', evt.track.kind);
         setRemoteStream(remoteMediaStreamRef.current);
+
+        
       };
 
       // SDP handshake
@@ -114,7 +122,7 @@ export function useWebRTC({ agentId, sourceUrl, onStreamStateChange, onConnectio
       setError(err.message || 'WebRTC init failed');
       setStreamState('disconnected');
     }
-  }, [agentId, sourceUrl]);
+  }, [sourceUrl]);
 
   // Start/cleanup
   useEffect(() => { init(); return () => closeConnection(); }, [init, closeConnection]);

@@ -3,14 +3,17 @@ import { DID_API_BASE_URL, DID_API_KEY } from '@env';
 
 const AUTH_HEADER = `Basic ${DID_API_KEY}`;
 
-export const setupConnection = async (agentId, sourceUrl) => {
-  console.log('📡 setupConnection() called with:', agentId, sourceUrl);
+export const setupConnection = async (agentIdOrSourceUrl, maybeSourceUrl) => {
+  const agentId = maybeSourceUrl ? agentIdOrSourceUrl : null;
+  const sourceUrl = maybeSourceUrl || agentIdOrSourceUrl;
 
+  const body = { source_url: sourceUrl, compatibility_mode: 'on' };
+  if (agentId) body.presenter_id = agentId;
   try {
     const res = await axios.post(
       DID_API_BASE_URL,
       {
-        presenter_id: agentId,
+        // presenter_id: agentId,
         source_url: sourceUrl,
         compatibility_mode: 'on',
       },

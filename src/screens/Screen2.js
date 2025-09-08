@@ -23,8 +23,12 @@ export default function ChatScreen() {
   const [inputText, setInputText] = useState('');
   const flatListRef = useRef(null);
 
+
+  console.log('DID_SOURCE_URL:', DID_SOURCE_URL);
+
+
   const { remoteStream, streamState, error, sendText } = useWebRTC({
-    agentId: DID_AGENT_ID,
+    // agentId: DID_AGENT_ID,
     sourceUrl: DID_SOURCE_URL,
     onStreamStateChange: state => console.log('Stream state:', state),
     onConnectionError: err => console.error('WebRTC error:', err),
@@ -40,7 +44,7 @@ export default function ChatScreen() {
   const handleSend = async () => {
     if (!inputText.trim()) return;
     addMessage('user', inputText.trim());
-    const reply = 'Hi, how are you today? I am your virtual assistant.';
+    const reply = 'Hi, how are you today? I am your virtual assistant. My name is Aarmanya Jain.';
     addMessage('assistant', reply);
     setInputText('');
     await sendText(reply);
@@ -52,6 +56,10 @@ export default function ChatScreen() {
       <Text style={styles.timestamp}>{new Date(item.timestamp).toLocaleTimeString()}</Text>
     </View>
   );
+
+
+  console.log("Remotestream:", remoteStream);
+  
 
   return (
     <KeyboardAvoidingView
